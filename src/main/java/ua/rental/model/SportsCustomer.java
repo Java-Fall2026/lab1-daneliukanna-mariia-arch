@@ -2,12 +2,22 @@ package ua.rental.model;
 
 import ua.rental.util.RentalUtils;
 
-public record SportsCustomer(String passportNumber, String fullName, String phone) {
+import java.util.Comparator;
+
+public record SportsCustomer(String passportNumber, String fullName, String phone) implements Comparable<SportsCustomer> {
 
     public SportsCustomer {
         RentalUtils.requireNonBlank(passportNumber, "passportNumber");
         RentalUtils.requireNonBlank(fullName, "fullName");
         RentalUtils.requireNonBlank(phone, "phone");
+    }
+
+    @Override
+    public int compareTo(SportsCustomer other) {
+        return Comparator.comparing(SportsCustomer::passportNumber)
+                .thenComparing(SportsCustomer::fullName)
+                .thenComparing(SportsCustomer::phone)
+                .compare(this, other);
     }
 
     public static SportsCustomer of(String passportNumber, String fullName, String phone) {

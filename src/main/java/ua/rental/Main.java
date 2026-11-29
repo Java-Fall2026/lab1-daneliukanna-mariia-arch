@@ -1,69 +1,89 @@
 package ua.rental;
 
-import ua.rental.loader.EquipmentLoader;
-import ua.rental.model.EquipmentCategory;
-import ua.rental.model.EquipmentCondition;
-import ua.rental.model.EquipmentItem;
-import ua.rental.model.RentalAgreement;
-import ua.rental.model.ReturnInspection;
-import ua.rental.model.SportsCustomer;
-import ua.rental.repository.DuplicateIdentityException;
-import ua.rental.repository.GenericRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import ua.rental.model.*;
+import ua.rental.repository.*;
 
-import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.*;
 
 public class Main {
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
-        System.out.println("=== Три незалежні репозиторії ===");
-        GenericRepository<EquipmentItem> equipmentRepository = new GenericRepository<>(
-                EquipmentItem.class, EquipmentItem::getInventoryNumber);
-        EquipmentItem bike = new EquipmentItem("DEMO-001", "Гірський велосипед", EquipmentCategory.BICYCLE,
-                500.0, EquipmentCondition.GOOD);
-        equipmentRepository.add(bike);
-        System.out.println("Пошук DEMO-001: " + equipmentRepository.findByIdentity("DEMO-001").isPresent());
-        System.out.println("Пошук UNKNOWN: " + equipmentRepository.findByIdentity("UNKNOWN").isPresent());
+        EquipmentRepository equipment = new EquipmentRepository();
+        EquipmentItem bike = new EquipmentItem("BIKE-02", "Mountain bike", EquipmentCategory.BICYCLE, 350.50, EquipmentCondition.GOOD);
+        EquipmentItem ski = new EquipmentItem("SKI-01", "Alpine skis", EquipmentCategory.SKI, 420.25, EquipmentCondition.NEW);
+        EquipmentItem board = new EquipmentItem("BOARD-01", "Snowboard", EquipmentCategory.SNOWBOARD, 399.75, EquipmentCondition.GOOD);
+        EquipmentItem bike2 = new EquipmentItem("BIKE-01", "City bicycle", EquipmentCategory.BICYCLE, 350.75, EquipmentCondition.FAIR);
+        equipment.addAll(List.of(bike, ski, board, bike2));
 
-        GenericRepository<SportsCustomer> customerRepository = new GenericRepository<>(
-                SportsCustomer.class, SportsCustomer::passportNumber);
-        customerRepository.add(new SportsCustomer("AA123456", "Олена Коваль", "+380501112233"));
-        System.out.println("Клієнт AA123456: " + customerRepository.findByIdentity("AA123456").orElse(null));
+        SportsCustomer anna = new SportsCustomer("AA100001", "Anna Kovalenko", "+380501111111");
+        SportsCustomer ivan = new SportsCustomer("BB200002", "Ivan Petrenko", "+380672222222");
+        RentalAgreementRepository agreements = new RentalAgreementRepository();
+        agreements.addAll(List.of(
+                new RentalAgreement(anna, bike, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 4), 100.50),
+                new RentalAgreement(ivan, ski, LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 6), 200.25),
+                new RentalAgreement(anna, board, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 3), 150.00)
+        ));
 
-        SportsCustomer customer = new SportsCustomer("BB654321", "Іван Петренко", "+380671234567");
-        RentalAgreement agreement = new RentalAgreement(customer, bike, LocalDate.now(), LocalDate.now().plusDays(2), 300.0);
-        GenericRepository<RentalAgreement> agreementRepository = new GenericRepository<>(RentalAgreement.class,
-                value -> value.customer().passportNumber() + "-" + value.item().getInventoryNumber() + "-" + value.rentStartDate());
-        agreementRepository.add(agreement);
-        String agreementId = customer.passportNumber() + "-" + bike.getInventoryNumber() + "-" + agreement.rentStartDate();
-        System.out.println("Договір знайдено: " + agreementRepository.findByIdentity(agreementId).isPresent());
+        System.out.println("=== Два доменні репозиторії ===");
+        System.out.println("Обладнання: " + equipment.size() + ", договорів: " + agreements.size());
 
-        GenericRepository<ReturnInspection> inspectionRepository = new GenericRepository<>(
-                ReturnInspection.class, ReturnInspection::inspectionId);
-        inspectionRepository.add(new ReturnInspection("INSP-001", agreement, LocalDate.now().plusDays(2), 0));
-        System.out.println("Огляд INSP-001: " + inspectionRepository.findByIdentity("INSP-001").isPresent());
+        System.out.println("\n=== Природне сортування ===");
+        List<EquipmentItem> naturalEquipment = new ArrayList<>(equipment.findAll());
+        Collections.sort(naturalEquipment);
+        log.info("Sorted EquipmentItem by natural order; returned {} elements", naturalEquipment.size());
+        System.out.println("Обладнання за інвентарним номером: " + naturalEquipment);
+        List<RentalAgreement> naturalAgreements = new ArrayList<>(agreements.findAll());
+        Collections.sort(naturalAgreements);
+        log.info("Sorted RentalAgreement by natural order; returned {} elements", naturalAgreements.size());
+        System.out.println("Договори за природним порядком: " + naturalAgreements);
 
-        System.out.println("\n=== Завантаження CSV у репозиторій ===");
-        EquipmentLoader loader = new EquipmentLoader();
-        var loadedEquipment = loader.load(Path.of("data/equipment.csv"));
-        GenericRepository<EquipmentItem> csvRepository = new GenericRepository<>(EquipmentItem.class,
-                EquipmentItem::getInventoryNumber);
-        for (EquipmentItem item : loadedEquipment) csvRepository.addIfAbsent(item);
-        System.out.println("З репозиторію завантажено позицій: " + csvRepository.size());
+        System.out.println("\n=== Сортування за критеріями ===");
+        System.out.println("Обладнання за ціною: " + equipment.sortByPrice());
+        System.out.println("Обладнання за станом і ціною за спаданням: " + equipment.sortByConditionThenPriceDescending());
+        System.out.println("Договори за датою початку: " + agreements.sortByStartDate());
+        System.out.println("Договори за категорією та депозитом: " + agreements.sortByCategoryThenDepositDescending());
+        System.out.println("Identity ASC: " + equipment.findAllSortedByIdentity(SortOrder.ASC));
+        System.out.println("Identity DESC: " + equipment.findAllSortedByIdentity(SortOrder.DESC));
 
-        System.out.println("\n=== Контракт дублікатів ===");
+        System.out.println("\n=== TreeSet з власним компаратором ===");
+        TreeSet<EquipmentItem> byCategory = new TreeSet<>(Comparator.comparing(EquipmentItem::getCategory));
+        byCategory.add(bike);
+        byCategory.add(bike2);
+        System.out.println("Два різні велосипеди, але елементів у TreeSet: " + byCategory.size());
+
+        System.out.println("\n=== Пошук ===");
+        System.out.println("Назва містить 'bike': " + equipment.searchByName("bike"));
+        System.out.println("Ціна від 350 до 400: " + equipment.searchByPriceRange(350, 400));
+        System.out.println("BICYCLE і GOOD: " + equipment.searchByCategoryAndCondition(EquipmentCategory.BICYCLE, EquipmentCondition.GOOD));
+        System.out.println("Клієнт Anna: " + agreements.searchByCustomerName("Anna"));
+        System.out.println("Договори з 1 до 30 листопада: " + agreements.searchByStartDateRange(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)));
+        System.out.println("SKI та депозит від 150: " + agreements.searchByCategoryAndMinimumDeposit(EquipmentCategory.SKI, 150));
+        System.out.println("Пошук відсутнього договору: " + agreements.findFirstByCustomerPassport("NO-SUCH-PASSPORT").orElse(null));
+
+        System.out.println("\n=== Групування та агрегація ===");
+        System.out.println("Обладнання за категоріями: " + equipment.groupByCategory());
+        System.out.println("Кількість за станом: " + equipment.countByCondition());
+        System.out.println("Сума денних цін: " + equipment.totalDailyPrice());
+        System.out.println("Договори за місяцем: " + agreements.groupByStartMonth());
+        System.out.println("Середній депозит за категорією: " + agreements.averageDepositByCategory());
+        System.out.println("Сума депозитів: " + agreements.totalDeposits());
+
+        System.out.println("\n=== Одноразовість Stream ===");
+        var oneTimeStream = equipment.stream();
+        System.out.println("Кількість у стрімі: " + oneTimeStream.count());
         try {
-            csvRepository.add(new EquipmentItem("SKI-001", "Дублікат лиж", EquipmentCategory.SKI,
-                    400.0, EquipmentCondition.GOOD));
-        } catch (DuplicateIdentityException exception) {
-            System.out.println("add перехопив виняток: " + exception.getMessage());
+            oneTimeStream.count();
+        } catch (IllegalStateException exception) {
+            log.error("Attempted to reuse an already consumed stream", exception);
+            System.out.println("Повторне використання стріму спричинило IllegalStateException (перехоплено).");
         }
-        boolean added = csvRepository.addIfAbsent(new EquipmentItem("SKI-001", "Ще одні лижі",
-                EquipmentCategory.SKI, 410.0, EquipmentCondition.GOOD));
-        System.out.println("addIfAbsent додав дублікат: " + added);
 
-        System.out.println("\n=== Видалення ===");
-        System.out.println("Видалення SKI-001: " + csvRepository.removeByIdentity("SKI-001"));
-        System.out.println("Видалення ABSENT: " + csvRepository.removeByIdentity("ABSENT"));
-        System.out.println("Підсумковий розмір: " + csvRepository.size());
+        EquipmentRepository emptyRepository = new EquipmentRepository();
+        System.out.println("Сума цін порожнього репозиторію: " + emptyRepository.totalDailyPrice());
+        log.info("Laboratory 5 demonstration completed");
     }
 }

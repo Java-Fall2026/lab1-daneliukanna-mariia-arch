@@ -16,7 +16,7 @@ public record ReturnInspection(
         RentalUtils.requireNonNegative(damageFee, "damageFee");
 
         if (returnDate.isBefore(agreement.rentStartDate())) {
-            throw new IllegalArgumentException("Дата огляду не може бути раніше дати початку оренди");
+            throw new IllegalArgumentException("Inspection date cannot be before the rental start date");
         }
     }
 

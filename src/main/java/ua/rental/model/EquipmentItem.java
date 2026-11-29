@@ -5,13 +5,13 @@ import ua.rental.util.RentalUtils;
 
 import java.util.Objects;
 
-public class EquipmentItem extends BaseEntity {
+public final class EquipmentItem extends BaseEntity implements Comparable<EquipmentItem> {
 
-    private final String inventoryNumber; // 🔑
+    private final String inventoryNumber;
     private final String name;
     private final EquipmentCategory category;
-    private double pricePerDay; // ✎
-    private EquipmentCondition condition;   // ✎
+    private double pricePerDay;
+    private EquipmentCondition condition;  
 
     public EquipmentItem(String inventoryNumber, String name, EquipmentCategory category, double pricePerDay, EquipmentCondition condition) {
         super();
@@ -42,6 +42,11 @@ public class EquipmentItem extends BaseEntity {
     public final void setCondition(EquipmentCondition condition) {
         RentalUtils.requireNonNull(condition, "condition");
         this.condition = condition;
+    }
+
+    @Override
+    public int compareTo(EquipmentItem other) {
+        return inventoryNumber.compareTo(other.inventoryNumber);
     }
 
     @Override
