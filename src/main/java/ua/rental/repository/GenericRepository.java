@@ -64,11 +64,21 @@ public class GenericRepository<T> {
     }
 
     public Optional<T> findByIdentity(String identity) {
-        if (identity == null || identity.isBlank()) throw new IllegalArgumentException("Identity must not be blank");
-        T found = items.get(identity);
-        if (found == null) log.warn("No {} found for identity '{}'", typeName, identity);
-        else log.info("Found {} with identity '{}'", typeName, identity);
-        return Optional.ofNullable(found);
+        if (identity == null || identity.isBlank()) {
+            throw new IllegalArgumentException("Identity must not be blank");
+        }
+
+        Optional<T> found = stream()
+                .filter(item -> identity.equals(extractor.identityOf(item)))
+                .findFirst();
+
+        if (found.isEmpty()) {
+            log.warn("No {} found for identity '{}'", typeName, identity);
+        } else {
+            log.info("Found {} with identity '{}'", typeName, identity);
+        }
+
+        return found;
     }
 
     public List<T> findAll() {
