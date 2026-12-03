@@ -2,6 +2,7 @@ package ua.rental.model;
 
 import ua.rental.util.RentalUtils;
 import java.time.LocalDate;
+import java.util.Comparator;
 
 public record RentalAgreement(
         SportsCustomer customer,
@@ -10,6 +11,13 @@ public record RentalAgreement(
         LocalDate rentEndDate,
         double depositPaid
 ) implements Comparable<RentalAgreement> {
+    private static final Comparator<RentalAgreement> NATURAL_ORDER =
+            Comparator.comparing(RentalAgreement::customer)
+                    .thenComparing(RentalAgreement::item)
+                    .thenComparing(RentalAgreement::rentStartDate)
+                    .thenComparing(RentalAgreement::rentEndDate)
+                    .thenComparingDouble(RentalAgreement::depositPaid);
+
     public RentalAgreement {
         RentalUtils.requireNonNull(customer, "customer");
         RentalUtils.requireNonNull(item, "item");
@@ -23,11 +31,6 @@ public record RentalAgreement(
     }
     @Override
     public int compareTo(RentalAgreement other) {
-        return java.util.Comparator.comparing((RentalAgreement a) -> a.customer())
-                .thenComparing(a -> a.item())
-                .thenComparing(RentalAgreement::rentStartDate)
-                .thenComparing(RentalAgreement::rentEndDate)
-                .thenComparingDouble(RentalAgreement::depositPaid)
-                .compare(this, other);
+        return NATURAL_ORDER.compare(this, other);
     }
 }

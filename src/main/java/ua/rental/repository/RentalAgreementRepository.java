@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ua.rental.model.EquipmentCategory;
 import ua.rental.model.RentalAgreement;
+import ua.rental.model.SportsCustomer;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -23,12 +24,17 @@ public class RentalAgreementRepository extends GenericRepository<RentalAgreement
     }
 
     public List<RentalAgreement> sortByStartDate() {
-        return findAllSorted(Comparator.comparing(RentalAgreement::rentStartDate));
+        List<RentalAgreement> result = findAllSorted(Comparator.comparing(RentalAgreement::rentStartDate));
+        log.info("Sorted rental agreements by start date ascending; returned {} elements", result.size());
+        return result;
     }
 
     public List<RentalAgreement> sortByCategoryThenDepositDescending() {
-        return findAllSorted(Comparator.comparing((RentalAgreement a) -> a.item().getCategory())
+        List<RentalAgreement> result = findAllSorted(Comparator.comparing((RentalAgreement a) -> a.item().getCategory())
                 .thenComparing(Comparator.comparingDouble(RentalAgreement::depositPaid).reversed()));
+        log.info("Sorted rental agreements by equipment category ascending and deposit descending; returned {} elements",
+                result.size());
+        return result;
     }
 
     public List<RentalAgreement> searchByCustomerName(String text) {
@@ -36,7 +42,7 @@ public class RentalAgreementRepository extends GenericRepository<RentalAgreement
         List<RentalAgreement> result = stream()
                 .filter(a -> a.customer().fullName().toLowerCase(Locale.ROOT).contains(query))
                 .sorted(Comparator.comparing(a -> a.customer().fullName()))
-                .distinct().limit(100).toList();
+                .toList();
         logSearch("customer name contains '" + text + "'", result.size());
         return result;
     }
@@ -68,17 +74,38 @@ public class RentalAgreementRepository extends GenericRepository<RentalAgreement
         return result;
     }
 
+    public List<SportsCustomer> findUniqueCustomers(int limit) {
+        if (limit < 1) throw new IllegalArgumentException("Limit must be positive");
+        List<SportsCustomer> result = stream()
+                .map(RentalAgreement::customer)
+                .distinct()
+                .sorted(Comparator.comparing(SportsCustomer::passportNumber))
+                .limit(limit)
+                .toList();
+        log.info("Found up to {} unique customers; returned {} elements", limit, result.size());
+        if (result.isEmpty()) log.warn("Unique customer search returned no results");
+        return result;
+    }
+
     public Map<YearMonth, List<RentalAgreement>> groupByStartMonth() {
-        return stream().collect(Collectors.groupingBy(a -> YearMonth.from(a.rentStartDate())));
+        Map<YearMonth, List<RentalAgreement>> result = stream()
+                .collect(Collectors.groupingBy(a -> YearMonth.from(a.rentStartDate())));
+        log.info("Grouped rental agreements by start month; created {} groups from {} elements",
+                result.size(), result.values().stream().mapToInt(List::size).sum());
+        return result;
     }
 
     public Map<EquipmentCategory, Double> averageDepositByCategory() {
-        return stream().collect(Collectors.groupingBy(a -> a.item().getCategory(),
-                Collectors.averagingDouble(RentalAgreement::depositPaid)));
+        Map<EquipmentCategory, Double> result = stream().collect(Collectors.groupingBy(
+                a -> a.item().getCategory(), Collectors.averagingDouble(RentalAgreement::depositPaid)));
+        log.info("Calculated average deposit by equipment category; created {} groups", result.size());
+        return result;
     }
 
     public double totalDeposits() {
-        return stream().mapToDouble(RentalAgreement::depositPaid).sum();
+        double result = stream().mapToDouble(RentalAgreement::depositPaid).sum();
+        log.info("Aggregated total rental deposits: {}", result);
+        return result;
     }
 
     private void logSearch(String criterion, int count) {

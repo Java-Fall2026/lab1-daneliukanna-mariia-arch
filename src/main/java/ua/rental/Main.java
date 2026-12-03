@@ -62,13 +62,16 @@ public class Main {
         System.out.println("Клієнт Anna: " + agreements.searchByCustomerName("Anna"));
         System.out.println("Договори з 1 до 30 листопада: " + agreements.searchByStartDateRange(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)));
         System.out.println("SKI та депозит від 150: " + agreements.searchByCategoryAndMinimumDeposit(EquipmentCategory.SKI, 150));
-        System.out.println("Пошук відсутнього договору: " + agreements.findFirstByCustomerPassport("NO-SUCH-PASSPORT").orElse(null));
+        System.out.println("Пошук відсутнього договору: " + agreements.findFirstByCustomerPassport("NO-SUCH-PASSPORT")
+                .map(RentalAgreement::toString)
+                .orElse("Договір для вказаного паспорта не знайдено."));
 
         System.out.println("\n=== Групування та агрегація ===");
         System.out.println("Обладнання за категоріями: " + equipment.groupByCategory());
         System.out.println("Кількість за станом: " + equipment.countByCondition());
         System.out.println("Сума денних цін: " + equipment.totalDailyPrice());
         System.out.println("Договори за місяцем: " + agreements.groupByStartMonth());
+        System.out.println("Унікальні клієнти (до 5): " + agreements.findUniqueCustomers(5));
         System.out.println("Середній депозит за категорією: " + agreements.averageDepositByCategory());
         System.out.println("Сума депозитів: " + agreements.totalDeposits());
 

@@ -17,12 +17,16 @@ public class EquipmentRepository extends GenericRepository<EquipmentItem> {
     }
 
     public List<EquipmentItem> sortByPrice() {
-        return findAllSorted(Comparator.comparingDouble(EquipmentItem::getPricePerDay));
+        List<EquipmentItem> result = findAllSorted(Comparator.comparingDouble(EquipmentItem::getPricePerDay));
+        log.info("Sorted equipment by daily price ascending; returned {} elements", result.size());
+        return result;
     }
 
     public List<EquipmentItem> sortByConditionThenPriceDescending() {
-        return findAllSorted(Comparator.comparing(EquipmentItem::getCondition)
+        List<EquipmentItem> result = findAllSorted(Comparator.comparing(EquipmentItem::getCondition)
                 .thenComparing(Comparator.comparingDouble(EquipmentItem::getPricePerDay).reversed()));
+        log.info("Sorted equipment by condition ascending and daily price descending; returned {} elements", result.size());
+        return result;
     }
 
     public List<EquipmentItem> searchByName(String text) {
@@ -30,7 +34,7 @@ public class EquipmentRepository extends GenericRepository<EquipmentItem> {
         List<EquipmentItem> result = stream()
                 .filter(item -> item.getName().toLowerCase(Locale.ROOT).contains(query))
                 .sorted(Comparator.comparing(EquipmentItem::getName))
-                .distinct().limit(100).toList();
+                .toList();
         logSearch("equipment name contains '" + text + "'", result.size());
         return result;
     }
@@ -53,15 +57,24 @@ public class EquipmentRepository extends GenericRepository<EquipmentItem> {
     }
 
     public Map<EquipmentCategory, List<EquipmentItem>> groupByCategory() {
-        return stream().collect(Collectors.groupingBy(EquipmentItem::getCategory));
+        Map<EquipmentCategory, List<EquipmentItem>> result = stream()
+                .collect(Collectors.groupingBy(EquipmentItem::getCategory));
+        log.info("Grouped equipment by category; created {} groups from {} elements",
+                result.size(), result.values().stream().mapToInt(List::size).sum());
+        return result;
     }
 
     public Map<EquipmentCondition, Long> countByCondition() {
-        return stream().collect(Collectors.groupingBy(EquipmentItem::getCondition, Collectors.counting()));
+        Map<EquipmentCondition, Long> result = stream()
+                .collect(Collectors.groupingBy(EquipmentItem::getCondition, Collectors.counting()));
+        log.info("Counted equipment by condition; created {} groups", result.size());
+        return result;
     }
 
     public double totalDailyPrice() {
-        return stream().mapToDouble(EquipmentItem::getPricePerDay).sum();
+        double result = stream().mapToDouble(EquipmentItem::getPricePerDay).sum();
+        log.info("Aggregated total daily equipment price: {}", result);
+        return result;
     }
 
     private void logSearch(String criterion, int count) {
