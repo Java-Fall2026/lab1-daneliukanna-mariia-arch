@@ -1,48 +1,23 @@
-plugins {
-    id 'java'
-    id 'application'
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
-application {
-    // <-- впишіть свій пакет, напр. 'ua.hotel.Main'
-    mainClass = 'ua.rental.Main'
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-}
-
-tasks.withType(JavaExec).configureEach {
-    defaultCharacterEncoding = 'UTF-8'
-}
-
-repositories {
-    mavenCentral()
-}
-// --- lab3: unit tests ---
+plugins { id 'java'; id 'application' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+application { mainClass = 'ua.rental.Main' }
+repositories { mavenCentral() }
 dependencies {
-    implementation 'org.slf4j:slf4j-api:2.0.17'
-    implementation 'ch.qos.logback:logback-classic:1.5.18'
-
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+ implementation 'org.slf4j:slf4j-api:2.0.17'
+ implementation 'ch.qos.logback:logback-classic:1.5.18'
+ implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
+ implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'
+ implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.3'
+ implementation 'org.hibernate.validator:hibernate-validator:8.0.2.Final'
+ implementation 'org.glassfish:jakarta.el:4.0.2'
+ testImplementation platform('org.junit:junit-bom:5.11.4')
+ testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+ testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
- 
-test {
-    useJUnitPlatform()
-}
-
-
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.compilerArgs += '-parameters' }
+tasks.withType(JavaExec).configureEach { defaultCharacterEncoding='UTF-8' }
+test { useJUnitPlatform() }
 tasks.register('searchBenchmark', JavaExec) {
-    group = 'application'
-    description = 'Runs the Map versus List search benchmark.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'ua.rental.repository.SearchBenchmark'
+ group='application'; description='Runs the Map versus List search benchmark.'
+ classpath=sourceSets.main.runtimeClasspath; mainClass='ua.rental.repository.SearchBenchmark'
 }

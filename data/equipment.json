@@ -1,0 +1,135 @@
+[
+  {
+    "inventoryNumber": "EQ-001",
+    "name": "Alpine skis 1",
+    "category": "SKI",
+    "pricePerDay": 112.5,
+    "condition": "NEW"
+  },
+  {
+    "inventoryNumber": "EQ-002",
+    "name": "Snowboard Pro 2",
+    "category": "SNOWBOARD",
+    "pricePerDay": 125.0,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-003",
+    "name": "Mountain bike 3",
+    "category": "BICYCLE",
+    "pricePerDay": 137.5,
+    "condition": "FAIR"
+  },
+  {
+    "inventoryNumber": "EQ-004",
+    "name": "Touring kayak 4",
+    "category": "KAYAK",
+    "pricePerDay": 150.0,
+    "condition": "MAINTENANCE"
+  },
+  {
+    "inventoryNumber": "EQ-005",
+    "name": "Alpine skis 5",
+    "category": "SKI",
+    "pricePerDay": 162.5,
+    "condition": "NEW"
+  },
+  {
+    "inventoryNumber": "EQ-006",
+    "name": "Snowboard Pro 6",
+    "category": "SNOWBOARD",
+    "pricePerDay": 175.0,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-007",
+    "name": "Mountain bike 7",
+    "category": "BICYCLE",
+    "pricePerDay": 187.5,
+    "condition": "FAIR"
+  },
+  {
+    "inventoryNumber": "EQ-008",
+    "name": "Touring kayak 8",
+    "category": "KAYAK",
+    "pricePerDay": 200.0,
+    "condition": "MAINTENANCE"
+  },
+  {
+    "inventoryNumber": "EQ-009",
+    "name": "Alpine skis 9",
+    "category": "SKI",
+    "pricePerDay": 212.5,
+    "condition": "NEW"
+  },
+  {
+    "inventoryNumber": "EQ-010",
+    "name": "Snowboard Pro 10",
+    "category": "SNOWBOARD",
+    "pricePerDay": 225.0,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-011",
+    "name": "Mountain bike 11",
+    "category": "BICYCLE",
+    "pricePerDay": 237.5,
+    "condition": "FAIR"
+  },
+  {
+    "inventoryNumber": "EQ-012",
+    "name": "Touring kayak 12",
+    "category": "KAYAK",
+    "pricePerDay": 250.0,
+    "condition": "MAINTENANCE"
+  },
+  {
+    "inventoryNumber": "EQ-013",
+    "name": "Alpine skis 13",
+    "category": "SKI",
+    "pricePerDay": 262.5,
+    "condition": "NEW"
+  },
+  {
+    "inventoryNumber": "EQ-014",
+    "name": "Snowboard Pro 14",
+    "category": "SNOWBOARD",
+    "pricePerDay": 275.0,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-015",
+    "name": "Mountain bike 15",
+    "category": "BICYCLE",
+    "pricePerDay": 287.5,
+    "condition": "FAIR"
+  },
+  {
+    "inventoryNumber": "EQ-016",
+    "name": "Invalid zero price",
+    "category": "SKI",
+    "pricePerDay": 0,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-017",
+    "name": "",
+    "category": "BICYCLE",
+    "pricePerDay": 150,
+    "condition": "NEW"
+  },
+  {
+    "inventoryNumber": "EQ-018",
+    "name": "Unknown category item",
+    "category": "SKI",
+    "pricePerDay": 100001,
+    "condition": "GOOD"
+  },
+  {
+    "inventoryNumber": "EQ-001",
+    "name": "Duplicate identity item",
+    "category": "SKI",
+    "pricePerDay": 190,
+    "condition": "GOOD"
+  }
+]
