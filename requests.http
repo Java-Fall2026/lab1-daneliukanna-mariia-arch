@@ -1,0 +1,65 @@
+@base = http://localhost:8080
+
+### GET collection
+GET {{base}}/api/equipment
+
+### GET one
+GET {{base}}/api/equipment/EQ-001
+
+### POST valid
+POST {{base}}/api/equipment
+Content-Type: application/json
+
+{"inventoryNumber":"EQ-NEW-01","name":"М'яч футбольний","category":"KAYAK","pricePerDay":150,"condition":"GOOD"}
+
+### PUT existing (replace identity with an existing inventory number)
+PUT {{base}}/api/equipment/EQ-NEW-01
+Content-Type: application/json
+
+{"inventoryNumber":"EQ-NEW-01","name":"М'яч оновлений","category":"KAYAK","pricePerDay":170,"condition":"GOOD"}
+
+### DELETE
+DELETE {{base}}/api/equipment/EQ-NEW-01
+
+### Validation 400
+POST {{base}}/api/equipment
+Content-Type: application/json
+
+{"inventoryNumber":"","name":"","category":null,"pricePerDay":-1,"condition":null}
+
+### Broken JSON 400
+POST {{base}}/api/equipment
+Content-Type: application/json
+
+{"inventoryNumber":
+
+### Invalid query 400
+GET {{base}}/api/equipment?sort=unknown
+
+### Not found 404
+GET {{base}}/api/equipment/NO-SUCH-ID
+
+### Method not allowed 405
+POST {{base}}/api/equipment/EQ-001
+
+### Duplicate 409
+POST {{base}}/api/equipment
+Content-Type: application/json
+
+{"inventoryNumber":"EQ-001","name":"Дублікат","category":"KAYAK","pricePerDay":100,"condition":"GOOD"}
+
+### Unsupported media type 415
+POST {{base}}/api/equipment
+Content-Type: text/plain
+
+hello
+
+### Sorting and pagination
+GET {{base}}/api/equipment?sort=price&order=DESC&limit=5&offset=0
+
+### Text and range filters
+GET {{base}}/api/equipment?q=м'яч&minPrice=100&maxPrice=500
+
+### Aggregation
+GET {{base}}/api/equipment/stats
+GET {{base}}/api/agreements/stats

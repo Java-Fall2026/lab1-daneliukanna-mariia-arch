@@ -1,0 +1,197 @@
+---
+- customer:
+    passportNumber: "AA000002"
+    fullName: "Customer Name 2"
+    phone: "+380501230002"
+  item:
+    inventoryNumber: "RENT-EQ-002"
+    name: "Rental equipment 2"
+    category: "SNOWBOARD"
+    pricePerDay: 120.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.797038"
+  rentStartDate: "2026-12-04"
+  rentEndDate: "2026-12-05"
+  depositPaid: 70.0
+- customer:
+    passportNumber: "AA000003"
+    fullName: "Customer Name 3"
+    phone: "+380501230003"
+  item:
+    inventoryNumber: "RENT-EQ-003"
+    name: "Rental equipment 3"
+    category: "BICYCLE"
+    pricePerDay: 130.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.797456"
+  rentStartDate: "2026-12-05"
+  rentEndDate: "2026-12-06"
+  depositPaid: 80.0
+- customer:
+    passportNumber: "AA000004"
+    fullName: "Customer Name 4"
+    phone: "+380501230004"
+  item:
+    inventoryNumber: "RENT-EQ-004"
+    name: "Rental equipment 4"
+    category: "KAYAK"
+    pricePerDay: 140.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.797915"
+  rentStartDate: "2026-12-06"
+  rentEndDate: "2026-12-07"
+  depositPaid: 90.0
+- customer:
+    passportNumber: "AA000005"
+    fullName: "Customer Name 5"
+    phone: "+380501230005"
+  item:
+    inventoryNumber: "RENT-EQ-005"
+    name: "Rental equipment 5"
+    category: "SKI"
+    pricePerDay: 150.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.798287"
+  rentStartDate: "2026-12-07"
+  rentEndDate: "2026-12-08"
+  depositPaid: 100.0
+- customer:
+    passportNumber: "AA000006"
+    fullName: "Customer Name 6"
+    phone: "+380501230006"
+  item:
+    inventoryNumber: "RENT-EQ-006"
+    name: "Rental equipment 6"
+    category: "SNOWBOARD"
+    pricePerDay: 160.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.79863"
+  rentStartDate: "2026-12-08"
+  rentEndDate: "2026-12-09"
+  depositPaid: 110.0
+- customer:
+    passportNumber: "AA000007"
+    fullName: "Customer Name 7"
+    phone: "+380501230007"
+  item:
+    inventoryNumber: "RENT-EQ-007"
+    name: "Rental equipment 7"
+    category: "BICYCLE"
+    pricePerDay: 170.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.799058"
+  rentStartDate: "2026-12-09"
+  rentEndDate: "2026-12-10"
+  depositPaid: 120.0
+- customer:
+    passportNumber: "AA000008"
+    fullName: "Customer Name 8"
+    phone: "+380501230008"
+  item:
+    inventoryNumber: "RENT-EQ-008"
+    name: "Rental equipment 8"
+    category: "KAYAK"
+    pricePerDay: 180.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.799356"
+  rentStartDate: "2026-12-10"
+  rentEndDate: "2026-12-11"
+  depositPaid: 130.0
+- customer:
+    passportNumber: "AA000009"
+    fullName: "Customer Name 9"
+    phone: "+380501230009"
+  item:
+    inventoryNumber: "RENT-EQ-009"
+    name: "Rental equipment 9"
+    category: "SKI"
+    pricePerDay: 190.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.799836"
+  rentStartDate: "2026-12-11"
+  rentEndDate: "2026-12-12"
+  depositPaid: 140.0
+- customer:
+    passportNumber: "AA000010"
+    fullName: "Customer Name 10"
+    phone: "+380501230010"
+  item:
+    inventoryNumber: "RENT-EQ-010"
+    name: "Rental equipment 10"
+    category: "SNOWBOARD"
+    pricePerDay: 200.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.800132"
+  rentStartDate: "2026-12-12"
+  rentEndDate: "2026-12-13"
+  depositPaid: 150.0
+- customer:
+    passportNumber: "AA000011"
+    fullName: "Customer Name 11"
+    phone: "+380501230011"
+  item:
+    inventoryNumber: "RENT-EQ-011"
+    name: "Rental equipment 11"
+    category: "BICYCLE"
+    pricePerDay: 210.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.800483"
+  rentStartDate: "2026-12-13"
+  rentEndDate: "2026-12-14"
+  depositPaid: 160.0
+- customer:
+    passportNumber: "AA000012"
+    fullName: "Customer Name 12"
+    phone: "+380501230012"
+  item:
+    inventoryNumber: "RENT-EQ-012"
+    name: "Rental equipment 12"
+    category: "KAYAK"
+    pricePerDay: 220.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.800755"
+  rentStartDate: "2026-12-14"
+  rentEndDate: "2026-12-15"
+  depositPaid: 170.0
+- customer:
+    passportNumber: "AA000013"
+    fullName: "Customer Name 13"
+    phone: "+380501230013"
+  item:
+    inventoryNumber: "RENT-EQ-013"
+    name: "Rental equipment 13"
+    category: "SKI"
+    pricePerDay: 230.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.801029"
+  rentStartDate: "2026-12-15"
+  rentEndDate: "2026-12-16"
+  depositPaid: 180.0
+- customer:
+    passportNumber: "AA000014"
+    fullName: "Customer Name 14"
+    phone: "+380501230014"
+  item:
+    inventoryNumber: "RENT-EQ-014"
+    name: "Rental equipment 14"
+    category: "SNOWBOARD"
+    pricePerDay: 240.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.801418"
+  rentStartDate: "2026-12-16"
+  rentEndDate: "2026-12-17"
+  depositPaid: 190.0
+- customer:
+    passportNumber: "AA000015"
+    fullName: "Customer Name 15"
+    phone: "+380501230015"
+  item:
+    inventoryNumber: "RENT-EQ-015"
+    name: "Rental equipment 15"
+    category: "BICYCLE"
+    pricePerDay: 250.0
+    condition: "GOOD"
+    createdAt: "2026-12-04T17:46:15.801696"
+  rentStartDate: "2026-12-17"
+  rentEndDate: "2026-12-18"
+  depositPaid: 200.0
