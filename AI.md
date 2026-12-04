@@ -1,110 +1,38 @@
 Запит до Gemini:
+Яке може бути рішення щоб організувати власні unchecked-виключення 
 
-«Як можна удосконалити цей код package ua.rental.config;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
+Відповідь: 
+1. Базовий виняток і модель статусу
+Зручно поєднати enum помилок/статусів та базовий RuntimeException:
+import org.springframework.http.HttpStatus;
 
-public class AppConfig {
- private final Properties properties=new Properties();
- public AppConfig() throws IOException {
-  try(InputStream input=AppConfig.class.getClassLoader().getResourceAsStream("app.properties")){
-   if(input==null) throw new IOException("Configuration file app.properties was not found");
-   properties.load(input);
-  }
- }
- public AppConfig(Properties source){ properties.putAll(source); }
- public String require(String key){
-  String value=properties.getProperty(key);
-  if(value==null || value.isBlank()) throw new IllegalStateException("Missing required configuration key: "+key);
-  return value;
- }
-}".
+public enum ErrorCode {
+    NOT_FOUND(HttpStatus.NOT_FOUND, "ERR_NOT_FOUND"),
+    CONFLICT(HttpStatus.CONFLICT, "ERR_CONFLICT"),
+    VALIDATION(HttpStatus.BAD_REQUEST, "ERR_VALIDATION");
 
-Отримана відповідь:
-Назва файлу та класу
-У промпті вказано App.Config.java, а всередині public class AppConfig. У Java назва файлу має точно збігатися з назвою public-класу (AppConfig.java), інакше компілятор видасть помилку.
-2. Проблема з putAll(source) у AppConfig(Properties source)
-Properties успадковує Hashtable<Object, Object>. Якщо передати Properties із defaults (new Properties(defaultProps)) або ключами/значеннями не-String, putAll може повестися не так, як очікується, або порушити інваріанти Properties. Краще копіювати через stringPropertyNames() або source.forEach(...) з перевіркою типу / getProperty.
-3. ClassLoader та кодування
-Маркер AppConfig.class.getClassLoader() може повернути null (для bootstrap classloader), хоча для класів застосунку це рідкість; часто зручніше AppConfig.class.getResourceAsStream("/app.properties") або перевірка ClassLoader.
-Маркер Зверніть увагу на кодування: у Java Properties.load(InputStream) читає ISO-8859-1 (з \uXXXX для кирилиці), тоді як Properties.load(Reader) з StandardCharsets.UTF_8 дозволяє писати кирилицю напряму в .properties (з Java 9+).
-4. Перевизначення через змінні середовища / System properties
-У реальних застосунках секрети (паролі БД, API-ключі) рідко тримають просто у файлі в репозиторії. Корисно підтримувати fallback на System.getenv(...) або System.getProperty(...), і робити value.trim() перед поверненням (щоб випадковий пробіл у кінці рядка не зіпсував URL чи токен).
-5. Незмінність (immutability) і типізація
-Зараз properties не заблокований від змін після створення, а всі значення повертаються лише як String. Для великих проєктів це нормально, але часто додають хоча б getInt(String key) або getOptional(String key).
-package ua.rental.config;
+    private final HttpStatus httpStatus;
+    private final String code;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Properties;
-
-public class AppConfig {
-
-    private static final String DEFAULT_RESOURCE = "app.properties";
-    private final Properties properties = new Properties();
-
-    public AppConfig() throws IOException {
-        this(DEFAULT_RESOURCE);
+    ErrorCode(HttpStatus httpStatus, String code) {
+        this.httpStatus = httpStatus;
+        this.code = code;
     }
 
-    public AppConfig(String resourcePath) throws IOException {
-        Objects.requireNonNull(resourcePath, "resourcePath must not be null");
-        ClassLoader classLoader = AppConfig.class.getClassLoader();
-        if (classLoader == null) {
-            classLoader = ClassLoader.getSystemClassLoader();
-        }
-
-        try (InputStream input = classLoader.getResourceAsStream(resourcePath)) {
-            if (input == null) {
-                throw new IOException("Configuration file '" + resourcePath + "' was not found on classpath");
-            }
-            try (Reader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
-                properties.load(reader);
-            }
-        }
+    public HttpStatus getHttpStatus() {
+        return httpStatus;
     }
 
-    public AppConfig(Properties source) {
-        Objects.requireNonNull(source, "source must not be null");
-        for (String name : source.stringPropertyNames()) {
-            String value = source.getProperty(name);
-            if (value != null) {
-                properties.setProperty(name, value);
-            }
-        }
-    }
-
-    public Optional<String> get(String key) {
-        String value = properties.getProperty(key);
-        if (value == null || value.isBlank()) {
-            return Optional.empty();
-        }
-        return Optional.of(value.trim());
-    }
-
-    public String require(String key) {
-        return get(key)
-                .orElseThrow(() -> new IllegalStateException("Missing required configuration key: " + key));
-    }
-
-    public int requireInt(String key) {
-        String raw = require(key);
-        try {
-            return Integer.parseInt(raw);
-        } catch (NumberFormatException ex) {
-            throw new IllegalStateException("Configuration key '" + key + "' must be an integer, got: '" + raw + "'", ex);
-        }
+    public String getCode() {
+        return code;
     }
 }
 
+Я не погодилася з відповіддю, тому що це не unchecked-виключення.
+ErrorCode — це лише enum, тобто перелік можливих помилок. Він не успадковується від RuntimeException, не може самостійно передаватися через throw і перехоплюватися через catch.
+Використовується Spring.
+org.springframework.http.HttpStatus належить до Spring Framework. Мій проєкт побудований на Jetty 12 та Jakarta Servlet, а не Spring. Додавати Spring-залежність лише заради HTTP-статусів недоцільно.
+Не реалізовано передачу помилки до фільтра.
+У цьому коді немає механізму, який дозволяє ErrorHandlingFilter перехопити помилку, отримати її статус і сформувати JSON-відповідь.
 
-
-
-
- Я погодилася і змінила код на покращений.
+Натомість я обрала власний unchecked-виняток ApiException, який успадковується від RuntimeException і зберігає HTTP-статус безпосередньо всередині себе.

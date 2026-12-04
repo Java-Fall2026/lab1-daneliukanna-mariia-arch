@@ -4,6 +4,8 @@ application { mainClass = 'ua.rental.Main' }
 repositories { mavenCentral() }
 dependencies {
  implementation 'org.slf4j:slf4j-api:2.0.17'
+ implementation 'org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.16'
+ implementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'
  implementation 'ch.qos.logback:logback-classic:1.5.18'
  implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
  implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'
