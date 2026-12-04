@@ -10,7 +10,7 @@ import java.time.LocalDate;
 public record RentalAgreement(
  @NotNull(message="Клієнта потрібно вказати") @Valid SportsCustomer customer,
  @NotNull(message="Обладнання потрібно вказати") @Valid EquipmentItem item,
- @NotNull(message="Дату початку оренди потрібно вказати") @FutureOrPresent(message="Дата початку оренди не може бути в минулому") LocalDate rentStartDate,
+ @NotNull(message="Дату початку оренди потрібно вказати") LocalDate rentStartDate,
  @NotNull(message="Дату завершення оренди потрібно вказати") LocalDate rentEndDate,
  @PositiveOrZero(message="Депозит не може бути від'ємним") @Max(value=1000000,message="Депозит не може перевищувати 1000000") double depositPaid
 ) implements Comparable<RentalAgreement> {
