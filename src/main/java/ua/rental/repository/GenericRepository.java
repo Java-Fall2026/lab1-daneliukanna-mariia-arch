@@ -30,7 +30,6 @@ public class GenericRepository<T> {
         if (items.containsKey(identity)) {
             DuplicateIdentityException exception = new DuplicateIdentityException(identity, type.getSimpleName());
             log.warn("Rejected duplicate identity '{}' for {}", identity, type.getSimpleName());
-            log.error("Repository add failed: {}", exception.getMessage());
             throw exception;
         }
         items.put(identity, item);
@@ -48,7 +47,7 @@ public class GenericRepository<T> {
         return true;
     }
 
-    public void addAll(Collection<T> values) {
+    public void addAll(Collection<? extends T> values) {
         if (values == null) throw new IllegalArgumentException("Items collection must not be null");
         for (T item : values) add(item);
     }
